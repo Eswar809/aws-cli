@@ -1,6 +1,6 @@
 **To put log events into a log stream**
 
-The following ``put-log-events`` example puts log events to a log stream named ``20150601`` in the log group ``my-logs``. The command reads a JSON array of events from a file named ``events`` in the current directory. ::
+The following ``put-log-events`` example puts log events to a log stream named ``20150601`` in the log group ``my-logs``. The command reads a JSON array of events from a file named ``events`` in the current directory. Before running the examples, replace the sample timestamps with recent Unix timestamps in milliseconds, in chronological order. ::
 
     aws logs put-log-events \
         --log-group-name my-logs \
@@ -30,13 +30,12 @@ Output::
         "nextSequenceToken": "49542672486831074009579604567656788214806863282469607346"
     }
 
-Each subsequent call requires the next sequence token provided by the previous call to be specified with the sequence token option. ::
+To send another batch to the same log stream, omit ``--sequence-token``. CloudWatch Logs ignores this parameter, so you don't need to wait for the previous call to return ``nextSequenceToken``. ::
 
     aws logs put-log-events \
         --log-group-name my-logs \
         --log-stream-name 20150601 \
-        --log-events file://events2 \
-        --sequence-token "49542672486831074009579604567656788214806863282469607346"
+        --log-events file://events2
 
 Contents of ``events2``::
 
