@@ -1,0 +1,5 @@
+{
+  "type": "bugfix",
+  "category": "``logs tail``",
+  "description": "Keep ``logs tail --format json`` running by printing the original message when JSON nesting or integer length exceeds Python's limits."
+}

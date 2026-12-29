@@ -10,6 +10,7 @@
 # distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF
 # ANY KIND, either express or implied. See the License for the specific
 # language governing permissions and limitations under the License.
+import sys
 import time
 from datetime import datetime, timedelta
 
@@ -97,6 +98,26 @@ class TestPrettyJSONLogEventsFormatter(BaseLogEventsFormatterTest):
             '\x1b[32m2018-01-01T00:29:43.079060+00:00\x1b[0m '
             '\x1b[36mstream_name\x1b[0m '
             'my message\n'
+        )
+
+    def test_displays_original_message_when_json_is_too_deep(self):
+        depth = sys.getrecursionlimit()
+        message = '[' * depth + '0' + ']' * depth
+        self.log_event['message'] = message
+        self.assert_formatted_display(
+            f'2018-01-01T00:29:43.079060+00:00 stream_name {message}\n',
+            colorize=False,
+        )
+
+    def test_displays_original_message_when_integer_is_too_long(self):
+        limit = getattr(sys, 'get_int_max_str_digits', lambda: 0)()
+        if not limit:
+            self.skipTest('No integer string conversion limit')
+        message = '1' * (limit + 1)
+        self.log_event['message'] = message
+        self.assert_formatted_display(
+            f'2018-01-01T00:29:43.079060+00:00 stream_name {message}\n',
+            colorize=False,
         )
 
     def test_has_json_message(self):

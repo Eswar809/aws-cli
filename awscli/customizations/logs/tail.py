@@ -98,9 +98,10 @@ class PrettyJSONLogEventsFormatter(BaseLogEventsFormatter):
         try:
             loaded_json = json.loads(log_message)
             return '\n%s' % json.dumps(loaded_json, indent=4)
-        except json.decoder.JSONDecodeError:
-            pass
-        return log_message
+        except (ValueError, RecursionError):
+            # Keep streaming if the message is not JSON or exceeds Python's
+            # integer conversion or nesting limits.
+            return log_message
 
     def _format_timestamp(self, timestamp):
         return self._color_if_configured(
